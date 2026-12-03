@@ -50,7 +50,7 @@ for (const tool of STUDIO_TOOLS) {
     server.tool(
       tool.id,
       description,
-      { input: z.record(z.unknown()).optional() },
+      { input: z.record(z.string(), z.unknown()).optional() },
       async ({ input }) => {
         const fakeReq = makeFakeRequest(input ?? {});
         const parsedInput = await boundTool.http!.parseRequest(fakeReq, ctx);

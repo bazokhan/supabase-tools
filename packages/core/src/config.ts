@@ -28,15 +28,20 @@ export const pluginEntrySchema = z.object({
   /** Set to false to disable without removing the entry. Default true. */
   enabled: z.boolean().optional(),
   /** Arbitrary config passed to the plugin as pluginConfig. */
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
-export const pathsSchema = z.object({
+export const pathsSchema = z.strictObject({
   migrations: z.string().min(1).optional(),
   snapshot: z.string().min(1).optional(),
   docsOutput: z.string().min(1).optional(),
   functions: z.string().min(1).optional(),
-}).strict("Unknown key in paths. Plugin-specific paths (erdOutput, typesOutput, tests) belong in plugins[].config.");
+}, {
+  error: (iss) =>
+    iss.code === "unrecognized_keys"
+      ? "Unknown key in paths. Plugin-specific paths (erdOutput, typesOutput, tests) belong in plugins[].config."
+      : undefined,
+});
 
 export const dbSchema = z.object({
   url: z.string().url("db.url must be a valid URL").optional(),
@@ -54,15 +59,19 @@ export const projectSchema = z.object({
 });
 
 /** Full config-file schema. All fields optional -- defaults are merged below. */
-export const configFileSchema = z
-  .object({
+export const configFileSchema = z.strictObject(
+  {
     paths: pathsSchema.optional(),
     db: dbSchema.optional(),
     api: apiSchema.optional(),
     project: projectSchema.optional(),
     plugins: z.array(pluginEntrySchema).optional(),
-  })
-  .strict("Unknown top-level key in supabase-tools.config.json");
+  },
+  {
+    error: (iss) =>
+      iss.code === "unrecognized_keys" ? "Unknown top-level key in supabase-tools.config.json" : undefined,
+  },
+);
 
 // ---------------------------------------------------------------------------
 // Types

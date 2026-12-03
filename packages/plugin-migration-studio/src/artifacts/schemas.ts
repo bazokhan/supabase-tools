@@ -125,7 +125,7 @@ const policyNodeSchema = z.object({
   withCheck: z.string().optional(),
   permissive: z.boolean(),
   template: z.string().optional(),
-  templateParams: z.record(z.string()).optional(),
+  templateParams: z.record(z.string(), z.string()).optional(),
   managedStatus: managedStatusSchema,
   confidence: z.number().min(0).max(1),
 });
@@ -165,12 +165,12 @@ const infraNodeSchema = z.object({
   id: z.string(),
   type: z.enum(["extension", "schema", "role"]),
   name: z.string(),
-  details: z.record(z.string()),
+  details: z.record(z.string(), z.string()),
   managedStatus: managedStatusSchema,
 });
 
 const managedScopeSchema = z.object({
-  schemas: z.record(z.enum(["managed", "read-only", "excluded"])),
+  schemas: z.record(z.string(), z.enum(["managed", "read-only", "excluded"])),
   explicitExclusions: z.array(z.string()),
 });
 
